@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block title %}Eligibility result{% endblock %}
+{% block content %}
+<div class="medium">
+  <h1>{{ 'You are eligible' if c.result == 'Eligible' else 'You are not eligible yet' }}</h1>
+  <p><a href="{{ url_for('public.scholarship', sid=c.scholarship_id) }}">{{ c.title }}</a>. Checked {{ c.checked_on|moment }}.</p>
+  <div class="meter {{ 'pass' if c.result == 'Eligible' else 'fail' }}">
+    <progress max="100" value="{{ c.match_score }}"></progress><strong>{{ '%g'|format(c.match_score|float) }}% match</strong>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Requirement</th><th>Needed</th><th>Yours</th><th>Result</th></tr></thead>
+    <tbody>{% for name, passed, need, have in rows %}<tr>
+      <td>{{ name }}</td><td>{{ need }}</td><td>{{ have }}</td>
+      <td><span class="status {{ 's-accepted' if passed else 's-rejected' }}">{{ 'Pass' if passed else 'Fail' }}</span></td>
+    </tr>{% else %}<tr><td colspan="4">This scholarship sets no checkable requirements.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if other %}<p><strong>Check this yourself:</strong> {{ other }}</p>{% endif %}
+  <p><a href="{{ url_for('student.profile') }}">Update your profile</a>, then run the check again from the scholarship page. <a href="{{ url_for('student.checks') }}">Past checks</a></p>
+</div>
+{% endblock %}

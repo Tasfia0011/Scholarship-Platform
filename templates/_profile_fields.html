@@ -1,0 +1,31 @@
+{% from '_macros.html' import field %}
+<fieldset class="grid"><legend>About you</legend>
+  {{ field('first_name', 'First name', v, required=true, extra='maxlength="100"') }}
+  {{ field('last_name', 'Last name', v, required=true, extra='maxlength="100"') }}
+  {{ field('date_of_birth', 'Date of birth', v, 'date', true) }}
+  <label>Gender<select name="gender"><option value="">Prefer not to say</option>{% for x in genders %}<option {{ 'selected' if v.get('gender') == x }}>{{ x }}</option>{% endfor %}</select></label>
+  {{ field('country', 'Country', v, required=true, extra='maxlength="100"') }}
+</fieldset>
+<fieldset class="grid"><legend>Studies</legend>
+  <label>Degree level<select name="degree_level" id="degree_level" required>{% for x in levels %}<option {{ 'selected' if v.get('degree_level') == x }}>{{ x }}</option>{% endfor %}</select></label>
+  <label>Subject<select name="subject_id"><option value="">Not chosen</option>{% for x in subjects %}<option value="{{ x.subject_id }}" {{ 'selected' if v.get('subject_id')|string == x.subject_id|string }}>{{ x.name }}</option>{% endfor %}</select></label>
+  {{ field('gpa', 'GPA (out of 4.00)', v, 'number', extra='step="0.01" min="0" max="4"') }}
+  {{ field('institution_attended', 'Current or last institution', v) }}
+</fieldset>
+<fieldset class="grid" data-level="Undergraduate"><legend>Undergraduate details</legend>
+  {{ field('high_school_name', 'High school', v) }}
+  {{ field('high_school_gpa', 'High school GPA (out of 5.00)', v, 'number', extra='step="0.01" min="0" max="5"') }}
+  {{ field('intended_major', 'Intended major', v) }}
+</fieldset>
+<fieldset class="grid" data-level="Masters"><legend>Masters details</legend>
+  {{ field('bachelor_degree', 'Bachelor degree', v) }}
+  {{ field('bachelor_institution', 'Bachelor institution', v) }}
+  {{ field('bachelor_gpa', 'Bachelor GPA (out of 4.00)', v, 'number', extra='step="0.01" min="0" max="4"') }}
+  {{ field('thesis_interest', 'Thesis interest', v) }}
+</fieldset>
+<fieldset class="grid" data-level="PhD"><legend>PhD details</legend>
+  {{ field('masters_degree', 'Masters degree', v) }}
+  {{ field('research_area', 'Research area', v) }}
+  {{ field('publication_count', 'Number of publications', v, 'number', extra='min="0"') }}
+  {{ field('supervisor_preference', 'Preferred supervisor', v) }}
+</fieldset>

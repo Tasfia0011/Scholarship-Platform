@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% from '_macros.html' import field %}{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="auth-wide">
+<img src="{{ url_for('static', filename='img/auth.svg') }}" alt="">
+<div>
+  <h1>Create your student account</h1>
+  {% if error %}<p class="flash error" role="alert">{{ error }}</p>{% endif %}
+  <form class="stack" method="post">
+    {% include '_csrf.html' %}
+    <fieldset class="grid"><legend>Sign-in details</legend>
+      {{ field('username', 'Username (3 to 30 letters, digits, . - _)', v, required=true, extra='minlength="3" maxlength="30" pattern="[A-Za-z0-9._\-]+" autocomplete="username"') }}
+      {{ field('email', 'Email', v, 'email', true, 'autocomplete="email"') }}
+      <label>Password (8 characters or more)<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+      <label>Confirm password<input type="password" name="password2" minlength="8" required autocomplete="new-password"></label>
+    </fieldset>
+    {% include '_profile_fields.html' %}
+    <button class="button">Create account</button>
+  </form>
+</div>
+</div>
+{% endblock %}

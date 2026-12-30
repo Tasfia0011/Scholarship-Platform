@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Database problem</title>
+<body style="font-family:system-ui;max-width:40rem;margin:3rem auto;padding:0 1rem">
+<h1>The database is not ready</h1>
+<ol><li>Start MySQL in the XAMPP control panel.</li><li>Import <code>database/schema.sql</code>, then <code>database/2_sample_data.sql</code>.</li><li>Check the login details in <code>config.py</code>.</li><li>Messages like <em>Unknown column</em> or <em>table doesn't exist</em> mean the database is from an older version: drop <code>scholarship_portal</code> and import <code>schema.sql</code> and <code>sample_data.sql</code> again.</li></ol>
+<p>Message from the database:</p><pre style="white-space:pre-wrap">{{ detail }}</pre>

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% from '_macros.html' import status %}{% block title %}My applications{% endblock %}
+{% block content %}
+<h1>My applications</h1>
+<div class="scroll"><table>
+  <thead><tr><th>Scholarship</th><th>Status</th><th>Deadline</th><th>Days left</th><th>Reminder</th></tr></thead>
+  <tbody>{% for a in rows %}<tr>
+    <td><a href="{{ url_for('applications.detail', aid=a.application_id) }}">{{ a.title }}</a><br><span class="muted">{{ a.university_name }}</span></td>
+    <td>{{ status(a.status) }}</td><td>{{ a.deadline|day }}</td><td>{{ a.days_to_deadline if a.days_to_deadline >= 0 else 'Passed' }}</td><td>{{ a.reminder_date|day }}</td>
+  </tr>{% else %}<tr><td colspan="5">No applications yet. <a href="{{ url_for('public.scholarships') }}">Find a scholarship</a></td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

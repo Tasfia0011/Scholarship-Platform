@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% from '_macros.html' import field %}{% block title %}Universities and subjects{% endblock %}
+{% block content %}<h1>Universities</h1>
+<div class="scroll"><table><thead><tr><th>Name</th><th>City</th><th></th><th></th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{ u.name }}</td><td>{{ u.city }}</td><td><a href="{{ url_for('staff.universities', edit=u.university_id) }}#form">Edit</a></td><td><form method="post" action="{{ url_for('staff.delete_university', uid=u.university_id) }}" data-confirm="Delete this university?">{% include '_csrf.html' %}<button class="linkish">Delete</button></form></td></tr>{% endfor %}</tbody></table></div>
+<h2 id="form">{{ 'Edit university' if edit else 'Add university' }}</h2>
+<form class="stack medium" method="post">{% include '_csrf.html' %}<fieldset class="grid"><legend>University</legend>
+{{ field('name','Name',v,required=true) }}{{ field('city','City',v,required=true) }}{{ field('address','Address',v) }}{{ field('website','Website',v,'url') }}
+{{ field('world_ranking','World ranking',v,'number',extra='min="1"') }}{{ field('established_year','Established year',v,'number') }}{{ field('emails','Contact emails, separated by commas',v) }}</fieldset>
+<button class="button">Save university</button></form>
+<h2>Subjects</h2><p>{{ subjects|map(attribute='name')|join(', ') }}</p>
+<form class="inline" method="post" action="{{ url_for('staff.add_subject') }}">{% include '_csrf.html' %}<label>Subject name<input name="name" required></label><label>Field<input name="field_category" required></label><button class="button secondary">Add subject</button></form>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Manage scholarships{% endblock %}
+{% block content %}<h1>Scholarships</h1><p><a class="button" href="{{ url_for('staff.scholarship_form') }}">Add scholarship</a></p>
+<div class="scroll"><table><thead><tr><th>Title</th><th>University</th><th>Deadline</th><th>Applications</th><th></th><th></th></tr></thead><tbody>
+{% for s in rows %}<tr><td><a href="{{ url_for('public.scholarship', sid=s.scholarship_id) }}">{{ s.title }}</a></td><td>{{ s.university_name }}</td><td>{{ s.deadline|day }}</td><td>{{ s.applications }}</td>
+<td><a href="{{ url_for('staff.scholarship_form', sid=s.scholarship_id) }}">Edit</a></td><td><form method="post" action="{{ url_for('staff.delete_scholarship', sid=s.scholarship_id) }}" data-confirm="Delete this scholarship?">{% include '_csrf.html' %}<button class="linkish">Delete</button></form></td></tr>{% endfor %}</tbody></table></div>{% endblock %}

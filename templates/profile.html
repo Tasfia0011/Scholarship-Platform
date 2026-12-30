@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="medium">
+  <h1>Your profile</h1>
+  <p class="muted">Username {{ g.student.username }}. {{ g.student.email }}. Age {{ g.student.age }}.</p>
+  <form class="stack" method="post">
+    {% include '_csrf.html' %}
+    {% include '_profile_fields.html' %}
+    <button class="button">Save profile</button>
+  </form>
+  <h2 id="languages">Language test scores</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Language</th><th>Test</th><th>Score</th><th></th></tr></thead>
+    <tbody>{% for l in languages %}<tr><td>{{ l.language }}</td><td>{{ l.test_type }}</td><td>{{ '%g'|format(l.score|float) }}</td>
+      <td><form method="post" action="{{ url_for('student.delete_language') }}">{% include '_csrf.html' %}
+        <input type="hidden" name="language" value="{{ l.language }}"><input type="hidden" name="test_type" value="{{ l.test_type }}">
+        <button class="linkish">Remove</button></form></td></tr>
+    {% else %}<tr><td colspan="4">No scores yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <form class="inline" method="post" action="{{ url_for('student.add_language') }}">
+    {% include '_csrf.html' %}
+    <label>Language<input name="language" value="English" required maxlength="50"></label>
+    <label>Test<select name="test_type">{% for t in test_types %}<option>{{ t }}</option>{% endfor %}</select></label>
+    <label>Score<input type="number" name="score" step="0.5" min="0" max="999" required></label>
+    <button class="button secondary">Add score</button>
+  </form>
+</div>
+{% endblock %}

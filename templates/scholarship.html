@@ -1,0 +1,114 @@
+{% extends 'base.html' %}{% from '_macros.html' import countdown, stars, status, crest, icon %}
+{% block title %}{{ s.title }}{% endblock %}
+{% block content %}
+<section class="banner t-{{ s.university_id|tone }}">
+  {{ crest(s.university_name, s.university_id, 'lg') }}
+  <div class="banner-main">
+    <h1>{{ s.title }}</h1>
+    <p><a href="{{ url_for('public.university', uid=s.university_id) }}">{{ s.university_name }}</a>, {{ s.city }}</p>
+    <p><span class="tag">{{ s.funding_type }}</span> <span class="tag">{{ s.funding_amount|money(s.currency) }}</span>
+       <span class="tag">{{ s.wishlist_count }} saved</span>
+       <span class="tag">{% if s.avg_rating %}Rated {{ s.avg_rating }} of 5 ({{ reviews|length }}){% else %}No ratings yet{% endif %}</span></p>
+    <p>Closes {{ s.deadline|day }}. Posted {{ s.posted_on|day }}.</p>
+  </div>
+  {{ countdown(s) }}
+</section>
+<div class="detail">
+  <div>
+    {% if s.description %}<p class="lead">{{ s.description }}</p>{% endif %}
+    {% if s.subjects %}<p class="iconline">{{ icon('book') }} <span><strong>Subjects:</strong> {{ s.subjects }}</span></p>{% endif %}
+
+    <h2>Funding</h2>
+    {% if funding and s.funding_type == 'Fully Funded' %}
+    <div class="perks">
+      {% for label, on in [('Tuition', funding.covers_tuition), ('Housing', funding.covers_housing), ('Travel', funding.covers_travel)] %}
+        <div class="perk {{ '' if on else 'no' }}">{{ icon('tick' if on else 'cross') }}<div><strong>{{ label }}</strong>{{ 'Covered' if on else 'Not covered' }}</div></div>
+      {% endfor %}
+      <div class="perk">{{ icon('money') }}<div><strong>Stipend</strong>{{ funding.monthly_stipend|money(s.currency) }} a month</div></div>
+    </div>
+    {% elif funding %}
+    <div class="perks">
+      <div class="perk">{{ icon('money') }}<div><strong>Covers</strong>{{ '%g'|format(funding.percentage_covered|float) }}% of costs</div></div>
+      <div class="perk">{{ icon('award') }}<div><strong>Maximum</strong>{{ funding.maximum_cap_amount|money(s.currency) }}</div></div>
+    </div>
+    {% endif %}
+
+    <h2>Requirements</h2>
+    {% if criteria %}
+    <dl>
+      <dt>Degree level</dt><dd>{{ levels|map(attribute='degree_level')|join(', ') or 'Any' }}</dd>
+      <dt>Minimum GPA</dt><dd>{{ criteria.min_gpa or 'None' }}</dd>
+      <dt>Maximum age</dt><dd>{{ criteria.max_age or 'None' }}</dd>
+      <dt>Gender</dt><dd>{{ criteria.gender_requirement }}</dd>
+      <dt>Language</dt><dd>{% for t in tests %}{{ t.test_type }} {{ '%g'|format(t.min_score|float) }}{{ ' or ' if not loop.last }}{% else %}None{% endfor %}</dd>
+      {% if criteria.other_requirements %}<dt>Other</dt><dd>{{ criteria.other_requirements }}</dd>{% endif %}
+    </dl>
+    {% else %}<p>No requirements listed.</p>{% endif %}
+
+    <h2>Documents to upload</h2>
+    <ul>{% for d in documents %}<li>{{ d.required_document }}</li>{% else %}<li>None listed.</li>{% endfor %}</ul>
+
+    {% if events %}<h2>Related events</h2>
+    <ul class="plain">{% for e in events %}<li><a href="{{ url_for('public.event', eid=e.event_id) }}">{{ e.title }}</a><span class="muted">{{ e.start_datetime|moment }}</span></li>{% endfor %}</ul>{% endif %}
+    {% if news %}<h2>In the news</h2>
+    <ul class="plain">{% for n in news %}<li><a href="{{ url_for('public.news_item', nid=n.news_id) }}">{{ n.headline }}</a><span class="muted">{{ n.published_on|day }}</span></li>{% endfor %}</ul>{% endif %}
+
+    <h2 id="reviews">Reviews</h2>
+    {% for r in reviews %}
+      <article class="review">
+        <p>{{ stars(r.rating) }} <strong>{{ r.title or '' }}</strong></p>
+        {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+        <p class="muted">{{ r.first_name }} {{ r.last_name }}, {{ r.posted_on|day }}{% if r.updated_on %}, edited {{ r.updated_on|day }}{% endif %}</p>
+      </article>
+    {% else %}<p class="muted">No reviews yet.</p>{% endfor %}
+
+    {% if g.student %}
+      <form class="panel stack" method="post" action="{{ url_for('student.review', sid=s.scholarship_id) }}">
+        {% include '_csrf.html' %}
+        <h3>{{ 'Edit your review' if mine.review else 'Write a review' }}</h3>
+        <label>Rating<select name="rating" required><option value="">Choose</option>
+          {% for n in [5,4,3,2,1] %}<option value="{{ n }}" {{ 'selected' if mine.review and mine.review.rating == n }}>{{ n }} of 5</option>{% endfor %}</select></label>
+        <label>Title<input name="title" maxlength="150" value="{{ (mine.review.title or '') if mine.review }}"></label>
+        <label>Comment<textarea name="comment" rows="4" maxlength="3000">{{ (mine.review.comment or '') if mine.review }}</textarea></label>
+        <button class="button">Save review</button>
+      </form>
+      {% if mine.review %}<form method="post" action="{{ url_for('student.delete_review', sid=s.scholarship_id) }}" data-confirm="Delete your review?">{% include '_csrf.html' %}<button class="linkish">Delete your review</button></form>{% endif %}
+    {% else %}<p><a href="{{ url_for('student.login', next=request.path) }}">Log in to write a review</a></p>{% endif %}
+  </div>
+
+  <aside>
+    <div class="panel stack">
+      {% if g.student %}
+        {% if mine.application %}
+          <p>Your application: {{ status(mine.application.status) }}</p>
+          <a class="button" href="{{ url_for('applications.detail', aid=mine.application.application_id) }}">Open application</a>
+        {% elif s.is_open %}
+          <form method="post" action="{{ url_for('applications.apply', sid=s.scholarship_id) }}">{% include '_csrf.html' %}<button class="button">{{ icon('file') }} Start application</button></form>
+        {% else %}<p>Applications are closed.</p>{% endif %}
+        <form method="post" action="{{ url_for('student.check', sid=s.scholarship_id) }}">{% include '_csrf.html' %}<button class="button secondary">{{ icon('check') }} Check my eligibility</button></form>
+        <form class="stack" method="post" action="{{ url_for('student.save', sid=s.scholarship_id) }}">
+          {% include '_csrf.html' %}
+          <label>Wishlist note<input name="note" maxlength="500" value="{{ (mine.saved.note or '') if mine.saved }}" placeholder="Optional"></label>
+          <button class="button secondary">{{ icon('bookmark') }} {{ 'Update note' if mine.saved else 'Save to wishlist' }}</button>
+        </form>
+        {% if mine.saved %}<form method="post" action="{{ url_for('student.unsave', sid=s.scholarship_id) }}">{% include '_csrf.html' %}<button class="linkish">Remove from wishlist</button></form>{% endif %}
+      {% elif session.get('is_staff') %}
+        <a class="button" href="{{ url_for('staff.scholarship_form', sid=s.scholarship_id) }}">Edit scholarship</a>
+      {% else %}
+        <p>Log in to apply, check your eligibility or save this.</p>
+        <a class="button" href="{{ url_for('student.login', next=request.path) }}">Log in</a>
+      {% endif %}
+      {% if s.application_url %}<a href="{{ s.application_url }}" rel="noopener" target="_blank">Official application page</a>{% endif %}
+    </div>
+    <div class="panel">
+      <h3>{{ university.name }}</h3>
+      <dl>
+        <dt>World ranking</dt><dd>{{ university.world_ranking or '-' }}</dd>
+        <dt>Location</dt><dd>{{ university.address or '' }} {{ university.city }}</dd>
+        <dt>Established</dt><dd>{{ university.established_year or '-' }}</dd>
+      </dl>
+      {% if university.website %}<a href="{{ university.website }}" rel="noopener" target="_blank">University website</a>{% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

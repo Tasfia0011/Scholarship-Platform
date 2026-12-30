@@ -1,0 +1,51 @@
+{% extends 'base.html' %}{% from '_macros.html' import status, history as timeline, stepper, icon %}{% block title %}Application{% endblock %}
+{% block content %}
+<h1>{{ a.title }}</h1>
+<p>{{ a.university_name }}. {{ status(a.status) }}
+  <span class="muted">Deadline {{ a.deadline|day }}{% if a.days_to_deadline >= 0 %}, {{ a.days_to_deadline }} days left{% else %}, passed{% endif %}.{% if a.submitted_on %} Submitted {{ a.submitted_on|moment }}.{% endif %}</span></p>
+{{ stepper(a.status) }}
+<div class="detail">
+  <div>
+    <h2>Documents</h2>
+    {% if required %}<ul class="checklist">{% for d in required %}<li class="{{ 'todo' if d in missing else 'done' }}">{{ icon('cross' if d in missing else 'tick') }} {{ d }} <span class="muted">{{ 'still needed' if d in missing else 'uploaded' }}</span></li>{% endfor %}</ul>{% endif %}
+    <div class="scroll"><table>
+      <thead><tr><th>No.</th><th>Type</th><th>File</th><th>Uploaded</th><th>Verification</th><th></th></tr></thead>
+      <tbody>{% for d in documents %}<tr>
+        <td>{{ d.doc_no }}</td><td>{{ d.doc_type }}</td>
+        <td><a href="{{ url_for('applications.download', aid=a.application_id, doc_no=d.doc_no) }}">{{ d.file_name }}</a></td>
+        <td>{{ d.uploaded_on|day }}</td><td>{{ status(d.verification_status) }}</td>
+        <td>{% if a.status == 'Draft' %}<form method="post" action="{{ url_for('applications.delete_document', aid=a.application_id, doc_no=d.doc_no) }}" data-confirm="Remove this document?">{% include '_csrf.html' %}<button class="linkish">Remove</button></form>{% endif %}</td>
+      </tr>{% else %}<tr><td colspan="6">No documents uploaded yet.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% if a.status in ['Draft', 'Submitted', 'Under Review'] %}
+    <form class="inline" method="post" enctype="multipart/form-data" action="{{ url_for('applications.upload', aid=a.application_id) }}">
+      {% include '_csrf.html' %}
+      <label>Document type<select name="doc_type">{% for d in required %}<option {{ 'selected' if missing and d == missing[0] }}>{{ d }}</option>{% endfor %}<option>Other</option></select></label>
+      <label>File (PDF, Word or image, up to 5 MB)<input type="file" name="file" required accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"></label>
+      <button class="button secondary">Upload document</button>
+    </form>{% endif %}
+
+    <h2>Progress notes and reminder</h2>
+    <form class="panel stack" method="post" action="{{ url_for('applications.notes', aid=a.application_id) }}">
+      {% include '_csrf.html' %}
+      <label>Progress note<textarea name="progress_note" rows="3" maxlength="500">{{ a.progress_note or '' }}</textarea></label>
+      <label>Remind me on<input type="date" name="reminder_date" value="{{ a.reminder_date or '' }}"></label>
+      <button class="button secondary">Save notes</button>
+    </form>
+  </div>
+  <aside>
+    <div class="panel stack">
+      {% if a.status == 'Draft' %}
+        {% if a.days_to_deadline < 0 %}<p>The deadline has passed.</p>
+        {% elif missing %}<p>Upload the remaining documents to submit.</p>
+        {% else %}<form method="post" action="{{ url_for('applications.change', aid=a.application_id, action='submit') }}" data-confirm="Submit this application?">{% include '_csrf.html' %}<button class="button">Submit application</button></form>{% endif %}
+      {% endif %}
+      {% if a.status in ['Draft', 'Submitted', 'Under Review'] %}<form method="post" action="{{ url_for('applications.change', aid=a.application_id, action='withdraw') }}" data-confirm="Withdraw this application?">{% include '_csrf.html' %}<button class="linkish">Withdraw application</button></form>{% endif %}
+      {% if a.status == 'Withdrawn' and a.days_to_deadline >= 0 %}<form method="post" action="{{ url_for('applications.change', aid=a.application_id, action='reopen') }}">{% include '_csrf.html' %}<button class="button">Reopen as draft</button></form>{% endif %}
+      <a href="{{ url_for('public.scholarship', sid=a.scholarship_id) }}">View scholarship</a>
+    </div>
+    <h2>Status history</h2>
+    {{ timeline(history) }}
+  </aside>
+</div>
+{% endblock %}

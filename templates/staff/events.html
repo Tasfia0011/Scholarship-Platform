@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}Manage events{% endblock %}
+{% block content %}<h1>Events</h1><div class="scroll"><table><thead><tr><th>Title</th><th>Type</th><th>Starts</th><th>Seats left</th><th></th></tr></thead><tbody>
+{% for e in rows %}<tr><td><a href="{{ url_for('staff.attendees', eid=e.event_id) }}">{{ e.title }}</a></td><td>{{ e.event_type }}</td><td>{{ e.start_datetime|moment }}</td><td>{{ e.seats_left if e.capacity else 'No limit' }}</td>
+<td><form method="post" action="{{ url_for('staff.delete_event', eid=e.event_id) }}" data-confirm="Delete this event and its registrations?">{% include '_csrf.html' %}<button class="linkish">Delete</button></form></td></tr>{% endfor %}</tbody></table></div>
+<h2>Add event</h2><form class="stack medium" method="post">{% include '_csrf.html' %}<fieldset class="grid"><legend>Event</legend>
+<label>Title<input name="title" required maxlength="200"></label><label>University<select name="university_id">{% for u in universities %}<option value="{{ u.university_id }}">{{ u.name }}</option>{% endfor %}</select></label>
+<label>Type<select name="event_type" id="event_type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></label><label>Seat limit<input type="number" name="capacity" min="1"></label>
+<label>Starts<input type="datetime-local" name="start_datetime" required></label><label>Ends<input type="datetime-local" name="end_datetime" required></label>
+<label class="wide">Description<textarea name="description" rows="3"></textarea></label></fieldset>
+<fieldset class="grid" data-event="Scholarship Fair"><legend>Fair details</legend><label>Venue<input name="venue"></label><label>Exhibitors<input type="number" name="number_of_exhibitors" min="0"></label></fieldset>
+<fieldset class="grid" data-event="Webinar"><legend>Webinar details</legend><label>Platform<input name="platform"></label><label>Meeting link<input type="url" name="meeting_link"></label><label>Host<input name="host_name"></label></fieldset>
+<fieldset class="grid" data-event="Seminar"><legend>Seminar details</legend><label>Speaker<input name="speaker"></label><label>Topic<input name="topic"></label><label>Host<input name="host_name"></label></fieldset>
+<fieldset class="checks"><legend>Scholarships featured</legend>{% for s in scholarships %}<label class="check"><input type="checkbox" name="scholarships" value="{{ s.scholarship_id }}"> {{ s.title }}</label>{% endfor %}</fieldset>
+<button class="button">Create event</button></form>{% endblock %}

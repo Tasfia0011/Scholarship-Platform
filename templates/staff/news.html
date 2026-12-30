@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}Manage news{% endblock %}
+{% block content %}<h1>News</h1><div class="scroll"><table><thead><tr><th>Headline</th><th>Published</th><th></th></tr></thead><tbody>
+{% for n in rows %}<tr><td><a href="{{ url_for('public.news_item', nid=n.news_id) }}">{{ n.headline }}</a></td><td>{{ n.published_on|day }}</td><td><form method="post" action="{{ url_for('staff.delete_news', nid=n.news_id) }}" data-confirm="Delete this item?">{% include '_csrf.html' %}<button class="linkish">Delete</button></form></td></tr>{% endfor %}</tbody></table></div>
+<h2>Publish</h2><form class="stack medium" method="post">{% include '_csrf.html' %}<fieldset class="grid"><legend>Item</legend>
+<label>Type<select name="kind" id="news_kind"><option value="article">Scholarship news</option><option value="alumni">Alumni story</option></select></label>
+<label>Headline<input name="headline" required></label><label>Category<input name="category" maxlength="50"></label>
+<label>Related scholarship<select name="scholarship_id"><option value="">None</option>{% for s in scholarships %}<option value="{{ s.scholarship_id }}">{{ s.title }}</option>{% endfor %}</select></label>
+<label class="wide">Content<textarea name="content" rows="5"></textarea></label></fieldset>
+<fieldset class="grid" data-news="article"><legend>Article details</legend><label>Author<input name="author"></label><label>Source<input name="source"></label></fieldset>
+<fieldset class="grid" data-news="alumni"><legend>Alumni details</legend><label>Alumni name<input name="alumni_name"></label><label>Graduation year<input type="number" name="graduation_year"></label><label>Achievement<input name="achievement_title"></label></fieldset>
+<button class="button">Publish</button></form>{% endblock %}

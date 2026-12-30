@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% from '_macros.html' import scholarship_row, stars, crest, icon, empty %}
+{% block title %}{{ u.name }}{% endblock %}
+{% block content %}
+<section class="banner t-{{ u.university_id|tone }}">
+  {{ crest(u.name, u.university_id, 'lg') }}
+  <div class="banner-main">
+    <h1>{{ u.name }}</h1>
+    <p class="iconline">{{ icon('pin') }} {{ u.address or '' }} {{ u.city }}</p>
+    <p>{% if u.world_ranking %}<span class="tag">World ranking {{ u.world_ranking }}</span> {% endif %}{% if u.established_year %}<span class="tag">Founded {{ u.established_year }}</span> {% endif %}
+       <span class="tag">{% if u.avg_rating %}Rated {{ u.avg_rating }} of 5 ({{ u.review_count }}){% else %}No ratings yet{% endif %}</span></p>
+  </div>
+</section>
+<dl>
+  <dt>Website</dt><dd>{% if u.website %}<a href="{{ u.website }}" rel="noopener" target="_blank">{{ u.website }}</a>{% else %}-{% endif %}</dd>
+  <dt>Contact</dt><dd>{% for e in emails %}<a href="mailto:{{ e.contact_email }}">{{ e.contact_email }}</a>{{ ', ' if not loop.last }}{% else %}-{% endfor %}</dd>
+</dl>
+<h2>Scholarships</h2>
+<ul class="rows">{% for s in rows %}{{ scholarship_row(s) }}{% else %}<li>{% call empty('No scholarships listed.') %}{% endcall %}</li>{% endfor %}</ul>
+{% if reviews %}<h2>What students say</h2>
+{% for r in reviews %}<article class="review">
+  <p>{{ stars(r.rating) }} <strong>{{ r.title or '' }}</strong></p>
+  {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+  <p class="muted">{{ r.first_name }} {{ r.last_name }} on <a href="{{ url_for('public.scholarship', sid=r.scholarship_id) }}">{{ r.scholarship_title }}</a></p>
+</article>{% endfor %}{% endif %}
+{% endblock %}

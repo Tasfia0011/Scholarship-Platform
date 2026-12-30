@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth">
+  <img src="{{ url_for('static', filename='img/auth.svg') }}" alt="">
+  <div>
+    <h1>Welcome back</h1>
+    <form class="panel stack" method="post">
+      {% include '_csrf.html' %}
+      <label>Username or email<input name="username" required autocomplete="username"></label>
+      <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="button">Log in</button>
+    </form>
+    <p>New here? <a href="{{ url_for('student.register') }}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

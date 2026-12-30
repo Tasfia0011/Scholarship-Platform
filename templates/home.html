@@ -1,0 +1,68 @@
+{% extends 'base.html' %}{% from '_macros.html' import scholarship_row, icon, field_tile, empty %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Find a scholarship before it closes.</h1>
+    <p>Check whether you qualify, apply, upload your documents and follow the result, all in one place.</p>
+    <form class="search" action="{{ url_for('public.scholarships') }}">
+      <input type="search" name="q" placeholder="Search by title or university" aria-label="Search scholarships">
+      <button class="button amber">{{ icon('search') }} Search</button>
+    </form>
+    <div class="chips">
+      <a class="chip" href="{{ url_for('public.scholarships', funding='Fully Funded') }}">{{ icon('award') }} Fully funded</a>
+      <a class="chip" href="{{ url_for('public.scholarships', sort='deadline') }}">{{ icon('clock') }} Closing soon</a>
+      <a class="chip" href="{{ url_for('public.scholarships', sort='rating') }}">{{ icon('star') }} Top rated</a>
+    </div>
+    <div class="facts">
+      <div><strong>{{ stats.open_count }}</strong>open now</div>
+      <div><strong>{{ stats.universities }}</strong>universities</div>
+      <div><strong>{{ stats.students }}</strong>students</div>
+    </div>
+  </div>
+  <img src="{{ url_for('static', filename='img/hero.svg') }}" alt="">
+</section>
+
+<h2>How it works</h2>
+<ol class="steps">
+  <li><span class="tile tone-0">{{ icon('search') }}</span><h3>Find</h3><p>Filter by funding, subject, university and deadline.</p></li>
+  <li><span class="tile tone-1">{{ icon('check') }}</span><h3>Check</h3><p>See which requirements you meet and which you miss.</p></li>
+  <li><span class="tile tone-2">{{ icon('upload') }}</span><h3>Apply</h3><p>Start an application and upload the documents it needs.</p></li>
+  <li><span class="tile tone-3">{{ icon('calendar') }}</span><h3>Track</h3><p>Follow each status change and get deadline reminders.</p></li>
+</ol>
+
+{% if fields %}
+<h2>Browse by field</h2>
+<div class="fieldgrid">
+  {% for f in fields %}<a class="fieldcard" href="{{ url_for('public.scholarships', field=f.field_category) }}">{{ field_tile(f.field_category) }}
+    <div><strong>{{ f.field_category }}</strong><span>{{ f.n }} open</span></div></a>{% endfor %}
+</div>
+{% endif %}
+
+<h2>Closing soonest</h2>
+<ul class="rows">{% for s in closing %}{{ scholarship_row(s) }}{% else %}<li>{% call empty('No scholarships are open right now.') %}{% endcall %}</li>{% endfor %}</ul>
+<p style="margin-top:.9rem"><a class="iconline" href="{{ url_for('public.scholarships') }}">See all scholarships {{ icon('arrow') }}</a></p>
+
+<div class="two">
+  <section>
+    <h2>Upcoming events</h2>
+    <ul class="plain">
+    {% for e in events %}<li><a href="{{ url_for('public.event', eid=e.event_id) }}">{{ e.title }}</a><span class="muted">{{ e.event_type }}, {{ e.start_datetime|moment }}</span></li>
+    {% else %}<li class="muted">No upcoming events.</li>{% endfor %}
+    </ul>
+  </section>
+  <section>
+    <h2>News</h2>
+    <ul class="plain">
+    {% for n in news %}<li><a href="{{ url_for('public.news_item', nid=n.news_id) }}">{{ n.headline }}</a><span class="muted">{{ n.published_on|day }}</span></li>
+    {% else %}<li class="muted">No news yet.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+{% if not g.student and not session.get('is_staff') %}
+<section class="cta">
+  <div><h2>Keep every deadline in one place</h2><p>A free account lets you save scholarships, check eligibility and track applications.</p></div>
+  <a class="button amber" href="{{ url_for('student.register') }}">Create your account</a>
+</section>
+{% endif %}
+{% endblock %}

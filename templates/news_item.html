@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}{{ n.headline }}{% endblock %}
+{% block content %}
+<article class="article">
+  <h1>{{ n.headline }}</h1>
+  <p class="muted">{{ n.published_on|day }}{% if n.author %}, by {{ n.author }}{% endif %}{% if n.source %}, {{ n.source }}{% endif %}{% if n.category %}. Filed under {{ n.category }}{% endif %}</p>
+  {% if n.alumni_name %}<p class="lead">{{ n.alumni_name }}{% if n.graduation_year %}, class of {{ n.graduation_year }}{% endif %}: {{ n.achievement_title }}</p>{% endif %}
+  <p class="prewrap">{{ n.content or '' }}</p>
+  {% if n.scholarship_id %}<p>Related scholarship: <a href="{{ url_for('public.scholarship', sid=n.scholarship_id) }}">{{ n.scholarship_title }}</a></p>{% endif %}
+</article>
+{% endblock %}

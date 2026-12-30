@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% from '_macros.html' import status, icon, empty %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Hello, {{ g.student.first_name }}</h1>
+<div class="statgrid">
+  <a class="stat" href="{{ url_for('applications.index') }}"><span class="tile tone-0">{{ icon('file') }}</span><div><strong>{{ counts.applications }}</strong><span>application{{ '' if counts.applications == 1 else 's' }}</span></div></a>
+  <a class="stat" href="{{ url_for('student.wishlist') }}"><span class="tile tone-2">{{ icon('bookmark') }}</span><div><strong>{{ counts.saved }}</strong><span>saved</span></div></a>
+  <a class="stat" href="{{ url_for('student.checks') }}"><span class="tile tone-1">{{ icon('check') }}</span><div><strong>{{ counts.checks }}</strong><span>eligibility check{{ '' if counts.checks == 1 else 's' }}</span></div></a>
+</div>
+<h2>Reminders</h2>
+<ul class="plain">
+{% for a in reminders %}<li class="reminder">
+  <a href="{{ url_for('applications.detail', aid=a.application_id) }}">{{ a.title }}</a>
+  <span>{% if a.days_to_deadline < 0 %}Deadline passed on {{ a.deadline|day }}{% elif a.days_to_deadline == 0 %}Closes today{% else %}Closes in {{ a.days_to_deadline }} day{{ '' if a.days_to_deadline == 1 else 's' }}{% endif %}. Status: {{ a.status }}.{% if a.progress_note %} {{ a.progress_note }}{% endif %}</span>
+</li>{% else %}<li class="muted">Nothing needs your attention.</li>{% endfor %}
+</ul>
+<div class="two">
+  <section><h2>Recent applications</h2><ul class="plain">
+    {% for a in applications %}<li><a href="{{ url_for('applications.detail', aid=a.application_id) }}">{{ a.title }}</a><span>{{ status(a.status) }}</span></li>
+    {% else %}<li><a href="{{ url_for('public.scholarships') }}">Find a scholarship to apply for</a></li>{% endfor %}</ul></section>
+  <section><h2>Your events</h2><ul class="plain">
+    {% for e in events %}<li><a href="{{ url_for('public.event', eid=e.event_id) }}">{{ e.title }}</a><span class="muted">{{ e.start_datetime|moment }}, {{ e.attendance_status }}</span></li>
+    {% else %}<li><a href="{{ url_for('public.events') }}">Browse events</a></li>{% endfor %}</ul></section>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+
+{% macro crest(name, id, size='') %}<span class="crest {{ size }} tone-{{ id|tone }}" aria-hidden="true">{{ name|initials }}</span>{% endmacro %}
+
+{# colours and icon for each subject field #}
+{% set FIELD_ICON = {'Engineering and Technology': 'cpu', 'Business': 'briefcase', 'Health': 'heart', 'Social Sciences': 'users',
+                     'Natural Sciences': 'flask', 'Design': 'pen', 'Arts and Humanities': 'book'} %}
+{% set FIELD_TONE = {'Engineering and Technology': 4, 'Business': 2, 'Health': 5, 'Social Sciences': 3, 'Natural Sciences': 1, 'Design': 0, 'Arts and Humanities': 6} %}
+{% macro field_tile(name) %}<span class="tile tone-{{ FIELD_TONE.get(name, 7) }}">{{ icon(FIELD_ICON.get(name, 'book')) }}</span>{% endmacro %}
+
+{% macro countdown(s) %}
+<div class="count {% if not s.is_open %}closed{% elif s.days_remaining <= 14 %}soon{% endif %}">
+  {% if not s.is_open %}<strong>Closed</strong><span>{{ s.deadline|day }}</span>
+  {% elif s.days_remaining == 0 %}<strong>Today</strong><span>last day</span>
+  {% else %}<strong>{{ s.days_remaining }}</strong><span>day{{ '' if s.days_remaining == 1 else 's' }} left</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro scholarship_row(s) %}
+<li class="row">
+  {{ countdown(s) }}
+  <div class="row-main">
+    <h3><a href="{{ url_for('public.scholarship', sid=s.scholarship_id) }}">{{ s.title }}</a></h3>
+    <p class="uni">{{ crest(s.university_name, s.university_id, 'sm') }} {{ s.university_name }}, {{ s.city }}</p>
+    {% if s.subjects %}<p class="muted">{{ s.subjects }}</p>{% endif %}
+    <p class="muted">Closes {{ s.deadline|day }}. {{ s.wishlist_count }} saved this.
+      {% if s.avg_rating %}Rated {{ s.avg_rating }} of 5.{% endif %}</p>
+  </div>
+  <div class="row-side">
+    <span class="tag {{ 'full' if s.funding_type == 'Fully Funded' else '' }}">{{ s.funding_type }}</span>
+    <strong>{{ s.funding_amount|money(s.currency) }}</strong>
+  </div>
+</li>
+{% endmacro %}
+
+{% macro empty(message) %}<div class="empty"><img src="{{ url_for('static', filename='img/empty.svg') }}" alt=""><p>{{ message }}</p>{{ caller() if caller }}</div>{% endmacro %}
+
+{% macro status(value) %}<span class="status s-{{ value|lower|replace(' ', '-') }}">{{ value }}</span>{% endmacro %}
+
+{% macro stars(rating) %}<span class="stars" aria-label="{{ rating }} out of 5">{{ '★' * rating }}<span>{{ '★' * (5 - rating) }}</span></span>{% endmacro %}
+
+{% macro field(name, label, v, type='text', required=false, extra='') %}
+<label>{{ label }}<input type="{{ type }}" name="{{ name }}" value="{{ v.get(name, '') }}" {{ 'required' if required }} {{ extra|safe }}></label>
+{% endmacro %}
+
+{% macro history(rows) %}
+<ol class="timeline">
+  {% for h in rows %}
+  <li>{{ status(h.status) }} <span class="muted">{{ h.changed_on|moment }}</span>{% if h.note %}<p>{{ h.note }}</p>{% endif %}</li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{# progress bar for an application: Draft, Submitted, Under Review, Decision #}
+{% macro stepper(value) %}
+{% set pos = {'Draft': 0, 'Submitted': 1, 'Under Review': 2, 'Accepted': 3, 'Rejected': 3, 'Withdrawn': 0}[value] %}
+<ol class="stepper" aria-label="Application progress">
+  {% for label in ['Draft', 'Submitted', 'Under review', 'Decision'] %}
+    {% set i = loop.index0 %}
+    <li class="{{ 'done' if i < pos else '' }} {{ 'now' if i == pos else '' }} {{ 'good' if i == 3 and value == 'Accepted' else '' }} {{ 'bad' if i == 3 and value == 'Rejected' else '' }}">
+      {% if i == 3 and value == 'Accepted' %}Accepted{% elif i == 3 and value == 'Rejected' %}Rejected{% else %}{{ label }}{% endif %}</li>
+  {% endfor %}
+</ol>
+{% if value == 'Withdrawn' %}<p class="muted">This application was withdrawn.</p>{% endif %}
+{% endmacro %}

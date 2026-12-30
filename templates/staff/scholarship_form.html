@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% from '_macros.html' import field %}{% block title %}{{ 'Edit' if sid else 'Add' }} scholarship{% endblock %}
+{% block content %}<div class="medium"><h1>{{ 'Edit' if sid else 'Add' }} scholarship</h1>
+{% if error %}<p class="flash error" role="alert">{{ error }}</p>{% endif %}
+<form class="stack" method="post">{% include '_csrf.html' %}
+<fieldset class="grid"><legend>Basics</legend>
+  {{ field('title', 'Title', v, required=true, extra='maxlength="200"') }}
+  <label>University<select name="university_id" required>{% for u in universities %}<option value="{{ u.university_id }}" {{ 'selected' if v.get('university_id')|string == u.university_id|string }}>{{ u.name }}</option>{% endfor %}</select></label>
+  {{ field('deadline', 'Deadline', v, 'date', true) }}
+  {{ field('application_url', 'Application link', v, 'url') }}
+  <label class="wide">Description<textarea name="description" rows="4">{{ v.get('description','') }}</textarea></label>
+</fieldset>
+<fieldset class="grid"><legend>Funding</legend>
+  <label>Funding type<select name="funding_type" id="funding_type">{% for f in funding_types %}<option {{ 'selected' if v.get('funding_type') == f }}>{{ f }}</option>{% endfor %}</select></label>
+  {{ field('funding_amount', 'Total amount', v, 'number', extra='step="0.01" min="0"') }}
+  {{ field('currency', 'Currency code', v, extra='maxlength="3" placeholder="USD"') }}
+</fieldset>
+<fieldset class="grid" data-funding="Fully Funded"><legend>Fully funded cover</legend>
+  {% for name, label in [('covers_tuition','Tuition'),('covers_housing','Housing'),('covers_travel','Travel')] %}<label class="check"><input type="checkbox" name="{{ name }}" {{ 'checked' if v.get(name) }}> {{ label }}</label>{% endfor %}
+  {{ field('monthly_stipend', 'Monthly stipend', v, 'number', extra='step="0.01" min="0"') }}
+</fieldset>
+<fieldset class="grid" data-funding="Partially Funded"><legend>Partial cover</legend>
+  {{ field('percentage_covered', 'Percentage covered', v, 'number', extra='step="0.01" min="0" max="100"') }}
+  {{ field('maximum_cap_amount', 'Maximum amount', v, 'number', extra='step="0.01" min="0"') }}
+</fieldset>
+<fieldset class="grid"><legend>Eligibility (leave blank for no limit)</legend>
+  {{ field('min_gpa', 'Minimum GPA', v, 'number', extra='step="0.01" min="0" max="4"') }}
+  {{ field('max_age', 'Maximum age', v, 'number', extra='min="1" max="120"') }}
+  <label>Gender<select name="gender_requirement">{% for x in genders %}<option {{ 'selected' if v.get('gender_requirement') == x }}>{{ x }}</option>{% endfor %}</select></label>
+  <div class="wide checks">Degree levels: {% for l in all_levels %}<label class="check"><input type="checkbox" name="levels" value="{{ l }}" {{ 'checked' if l in levels }}> {{ l }}</label>{% endfor %}</div>
+  {% for t in test_types %}<label>Minimum {{ t }}<input type="number" step="0.5" min="0" max="999" name="test_{{ loop.index0 }}" value="{{ scores.get(t, '') }}"></label>{% endfor %}
+  <label class="wide">Other requirements<textarea name="other_requirements" rows="2">{{ v.get('other_requirements','') }}</textarea></label>
+</fieldset>
+<fieldset><legend>Required documents (one per line)</legend><textarea name="documents" rows="4" aria-label="Required documents">{{ documents }}</textarea></fieldset>
+<fieldset class="checks"><legend>Subjects</legend>{% for x in subjects %}<label class="check"><input type="checkbox" name="subjects" value="{{ x.subject_id }}" {{ 'checked' if x.subject_id in chosen }}> {{ x.name }}</label>{% endfor %}</fieldset>
+<button class="button">Save scholarship</button></form></div>{% endblock %}

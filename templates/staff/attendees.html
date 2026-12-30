@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Attendance{% endblock %}
+{% block content %}<h1>{{ e.title }}</h1><p>{{ e.start_datetime|moment }}</p><div class="scroll"><table><thead><tr><th>Student</th><th>Email</th><th>Registered</th><th>Attendance</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.first_name }} {{ r.last_name }}</td><td>{{ r.email }}</td><td>{{ r.registered_at|moment }}</td><td>
+{% if r.attendance_status == 'Cancelled' %}Cancelled{% else %}<form class="inline tight" method="post" action="{{ url_for('staff.attendance', eid=e.event_id, student_id=r.student_id) }}">{% include '_csrf.html' %}<select name="attendance_status" aria-label="Attendance">{% for s in ['Registered','Attended','No Show'] %}<option {{ 'selected' if r.attendance_status == s }}>{{ s }}</option>{% endfor %}</select><button class="button secondary small">Save</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4">Nobody has registered yet.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

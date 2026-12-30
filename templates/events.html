@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% from '_macros.html' import icon, empty %}{% block title %}Events{% endblock %}
+{% block content %}
+{% set ICON = {'Scholarship Fair': 'store', 'Webinar': 'video', 'Seminar': 'mic'} %}
+<h1>Events</h1>
+<form class="inline" method="get">
+  <label>Type<select name="type"><option value="">All types</option>{% for t in types %}<option {{ 'selected' if kind == t }}>{{ t }}</option>{% endfor %}</select></label>
+  <label>When<select name="when"><option value="upcoming">Upcoming</option><option value="past" {{ 'selected' if when == 'past' }}>Past</option></select></label>
+  <button class="button secondary">Show</button>
+</form>
+<ul class="rows">
+{% for e in rows %}
+  <li class="row">
+    <div class="datebox"><span>{{ e.start_datetime.strftime('%b %Y') }}</span><strong>{{ e.start_datetime.day }}</strong></div>
+    <div class="row-main">
+      <h3><a href="{{ url_for('public.event', eid=e.event_id) }}">{{ e.title }}</a></h3>
+      <p>{{ e.university_name }}</p>
+      <p class="muted iconline">{{ icon('clock') }} {{ e.start_datetime.strftime('%H:%M') }} to {{ e.end_datetime.strftime('%H:%M') }}</p>
+    </div>
+    <div class="row-side"><span class="tag iconline">{{ icon(ICON[e.event_type]) }} {{ e.event_type }}</span>
+      <strong>{% if e.capacity is none %}Open entry{% elif e.seats_left <= 0 %}Full{% else %}{{ e.seats_left }} seats left{% endif %}</strong></div>
+  </li>
+{% else %}<li>{% call empty('No events to show.') %}{% endcall %}</li>{% endfor %}
+</ul>
+{% endblock %}

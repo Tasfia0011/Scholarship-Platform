@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}Eligibility history{% endblock %}
+{% block content %}
+<h1>Eligibility history</h1>
+<div class="scroll"><table>
+  <thead><tr><th>Scholarship</th><th>Checked</th><th>Result</th><th>Match</th><th>Failed on</th></tr></thead>
+  <tbody>{% for c in rows %}<tr>
+    <td><a href="{{ url_for('public.scholarship', sid=c.scholarship_id) }}">{{ c.title }}</a></td><td>{{ c.checked_on|moment }}</td>
+    <td>{{ c.result }}</td><td>{{ '%g'|format(c.match_score|float) }}%</td><td>{{ c.failed or '-' }}</td>
+  </tr>{% else %}<tr><td colspan="5">No checks yet. Open a scholarship and choose "Check my eligibility".</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% from '_macros.html' import icon, crest %}{% block title %}{{ e.title }}{% endblock %}
+{% block content %}
+{% set ICON = {'Scholarship Fair': 'store', 'Webinar': 'video', 'Seminar': 'mic'} %}
+<section class="banner t-{{ e.university_id|tone }}">
+  <span class="tile" style="background:rgba(255,255,255,.2);width:4.6rem;height:4.6rem">{{ icon(ICON[e.event_type]) }}</span>
+  <div class="banner-main"><h1>{{ e.title }}</h1>
+    <p>{{ e.event_type }} by <a href="{{ url_for('public.university', uid=e.university_id) }}">{{ e.university_name }}</a></p>
+    <p><span class="tag">{{ e.start_datetime|moment }}</span> <span class="tag">{% if e.capacity is none %}No seat limit{% else %}{{ [e.seats_left, 0]|max }} of {{ e.capacity }} seats left{% endif %}</span></p></div>
+</section>
+<div class="detail">
+  <div>
+    {% if e.description %}<p class="lead">{{ e.description }}</p>{% endif %}
+    <dl>
+      <dt>Starts</dt><dd>{{ e.start_datetime|moment }}</dd>
+      <dt>Ends</dt><dd>{{ e.end_datetime|moment }}</dd>
+      <dt>Seats</dt><dd>{% if e.capacity is none %}No limit{% else %}{{ [e.seats_left, 0]|max }} of {{ e.capacity }} left{% endif %}</dd>
+      {% if extra %}
+        {% if e.event_type == 'Scholarship Fair' %}<dt>Venue</dt><dd>{{ extra.venue }}</dd><dt>Exhibitors</dt><dd>{{ extra.number_of_exhibitors or '-' }}</dd>
+        {% elif e.event_type == 'Webinar' %}<dt>Platform</dt><dd>{{ extra.platform }}</dd><dt>Host</dt><dd>{{ extra.host_name or '-' }}</dd>
+          {% if registration and registration.attendance_status != 'Cancelled' %}
+            {% if extra.meeting_link %}<dt>Meeting link</dt><dd><a href="{{ extra.meeting_link }}" rel="noopener" target="_blank">Join the webinar</a></dd>{% endif %}
+            {% if extra.recording_url %}<dt>Recording</dt><dd><a href="{{ extra.recording_url }}" rel="noopener" target="_blank">Watch the recording</a></dd>{% endif %}
+          {% endif %}
+        {% else %}<dt>Speaker</dt><dd>{{ extra.speaker or '-' }}</dd><dt>Topic</dt><dd>{{ extra.topic or '-' }}</dd><dt>Host</dt><dd>{{ extra.host_name or '-' }}</dd>{% endif %}
+      {% endif %}
+    </dl>
+    {% if promoted %}<h2>Scholarships featured</h2><ul>{% for s in promoted %}<li><a href="{{ url_for('public.scholarship', sid=s.scholarship_id) }}">{{ s.title }}</a></li>{% endfor %}</ul>{% endif %}
+  </div>
+  <aside><div class="panel stack">
+    {% if registration and registration.attendance_status != 'Cancelled' %}
+      <p><strong>{{ 'You are registered.' if registration.attendance_status == 'Registered' else 'Attendance: ' ~ registration.attendance_status }}</strong></p>
+      {% if not started %}<form method="post" action="{{ url_for('public.cancel_event', eid=e.event_id) }}" data-confirm="Cancel your registration?">{% include '_csrf.html' %}<button class="button secondary">Cancel registration</button></form>{% endif %}
+    {% elif started %}<p>Registration is closed.</p>
+    {% elif e.capacity is not none and e.seats_left <= 0 %}<p>This event is full.</p>
+    {% elif g.student %}<form method="post" action="{{ url_for('public.register_event', eid=e.event_id) }}">{% include '_csrf.html' %}<button class="button">Register</button></form>
+    {% else %}<a class="button" href="{{ url_for('student.login', next=request.path) }}">Log in to register</a>{% endif %}
+  </div></aside>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% from '_macros.html' import crest, icon, stars %}{% block title %}Universities{% endblock %}
+{% block content %}
+<h1>Universities</h1>
+<p class="muted">{{ rows|length }} universities offering scholarships on the portal.</p>
+<div class="unigrid">
+{% for u in rows %}
+  <article class="unicard">
+    {{ crest(u.name, u.university_id) }}
+    <div>
+      <h3><a href="{{ url_for('public.university', uid=u.university_id) }}">{{ u.name }}</a></h3>
+      <p class="iconline">{{ icon('pin') }} {{ u.city }}</p>
+      <p class="muted">{% if u.world_ranking %}World ranking {{ u.world_ranking }}. {% endif %}{{ u.open_count }} open scholarship{{ '' if u.open_count == 1 else 's' }}.</p>
+      <p class="muted">{% if u.avg_rating %}Rated {{ u.avg_rating }} of 5 ({{ u.review_count }}){% else %}No ratings yet{% endif %}</p>
+    </div>
+  </article>
+{% endfor %}
+</div>
+{% endblock %}

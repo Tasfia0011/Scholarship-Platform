@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% from '_macros.html' import countdown, empty, crest %}{% block title %}Wishlist{% endblock %}
+{% block content %}
+<h1>Your wishlist</h1>
+<ul class="rows">
+{% for s in rows %}<li class="row">
+  {{ countdown(s) }}
+  <div class="row-main">
+    <h3><a href="{{ url_for('public.scholarship', sid=s.scholarship_id) }}">{{ s.title }}</a></h3>
+    <p>{{ crest(s.university_name, s.university_id, 'sm') }} {{ s.university_name }}</p>
+    <p class="muted">Added {{ s.added_on|day }}. {{ s.wishlist_count }} student{{ '' if s.wishlist_count == 1 else 's' }} saved this.</p>
+    <form class="inline" method="post" action="{{ url_for('student.save', sid=s.scholarship_id) }}">{% include '_csrf.html' %}
+      <label>Note<input name="note" value="{{ s.note or '' }}" maxlength="500"></label><button class="button secondary small">Save note</button></form>
+  </div>
+  <div class="row-side"><form method="post" action="{{ url_for('student.unsave', sid=s.scholarship_id) }}">{% include '_csrf.html' %}<button class="linkish">Remove</button></form></div>
+</li>{% else %}<li>{% call empty('Nothing saved yet.') %}<a href="{{ url_for('public.scholarships') }}">Browse scholarships</a>{% endcall %}</li>{% endfor %}
+</ul>
+{% endblock %}

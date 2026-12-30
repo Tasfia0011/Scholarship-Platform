@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% from '_macros.html' import status, history as timeline %}{% block title %}Review application{% endblock %}
+{% block content %}<h1>{{ a.first_name }} {{ a.last_name }}</h1><p>{{ a.title }}. {{ status(a.status) }}</p>
+<p class="muted">{{ a.email }}, {{ a.country }}. {{ a.degree_level }}, GPA {{ a.gpa or 'not given' }}.</p>
+<div class="detail"><div><h2>Documents</h2><div class="scroll"><table><thead><tr><th>Type</th><th>File</th><th>Verification</th></tr></thead><tbody>
+{% for d in documents %}<tr><td>{{ d.doc_type }}</td><td><a href="{{ url_for('applications.download', aid=a.application_id, doc_no=d.doc_no) }}">{{ d.file_name }}</a></td>
+<td><form class="inline tight" method="post" action="{{ url_for('staff.verify', aid=a.application_id, doc_no=d.doc_no) }}">{% include '_csrf.html' %}<select name="verification_status" aria-label="Verification status">{% for s in ['Pending','Verified','Rejected'] %}<option {{ 'selected' if d.verification_status == s }}>{{ s }}</option>{% endfor %}</select><button class="button secondary small">Save</button></form></td></tr>
+{% else %}<tr><td colspan="3">No documents.</td></tr>{% endfor %}</tbody></table></div></div>
+<aside>{% if options %}<form class="panel stack" method="post" action="{{ url_for('staff.set_status', aid=a.application_id) }}">{% include '_csrf.html' %}
+<label>New status<select name="status">{% for s in options %}<option>{{ s }}</option>{% endfor %}</select></label><label>Note to the student<textarea name="note" rows="3" maxlength="500"></textarea></label><button class="button">Change status</button></form>{% endif %}
+<h2>Status history</h2>{{ timeline(history) }}</aside></div>{% endblock %}
